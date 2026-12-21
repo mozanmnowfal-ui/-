@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#a855f7">
+<title>MemoFlix</title>
+<style>
+:root{--accent:#a855f7;--bg:#000;--panel:#1a1a1a;--text:#fff;--muted:#aaa}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);padding:14px;transition:.2s}
+.profile{text-align:center;padding:18px 10px 8px}
+.icon{width:105px;height:105px;background:linear-gradient(135deg,#c084fc,#6b21a8);border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:58px;font-weight:900;color:#fff;margin:auto;box-shadow:0 10px 30px #a855f755;position:relative}
+.icon span{font-size:17px;position:absolute;bottom:7px}
+.profile h1{font-size:34px;margin:9px 0 2px;color:var(--accent)}
+.profile p{color:#ccc;margin:0;font-size:14px}.by{color:var(--accent)!important;font-weight:bold;margin-top:4px!important}
+.card{background:var(--panel);border-radius:15px;padding:15px;margin:12px 0;border:1px solid #ffffff0d}
+h2{font-size:17px;margin:0 0 8px;color:#d8b4fe}
+label{display:block;margin:12px 0 5px;font-weight:650}
+select,input[type=file],input[type=email]{width:100%;padding:11px;border-radius:10px;border:1px solid #444;background:#2a2a2a;color:#fff;font-size:15px}
+button{width:100%;;padding:13px;border:0;border-radius:11px;background:var(--accent);color:#fff;font-size:16px;font-weight:bold;margin-top:10px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}button:active{filter:brightness(.85)}
+button.secondary{background:#333}button.green{background:#16a34a}button.red{background:#b91c1c}
+.colors{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}
+.color{width:37px;height:37px;border-radius:50%;border:2px solid #fff;cursor:pointer}
+video{width:100%;border-radius:12px;background:#000;display:block;margin-top:10px;max-height:55vh}
+.videoBox{position:relative;margin-top:8px}
+#subtitle{position:absolute;left:3%;right:3%;bottom:7%;text-align:center;font-size:22px;font-weight:750;color:#fff;text-shadow:2px 2px 4px #000,-1px -1px 3px #000;pointer-events:none;display:none;white-space:pre-wrap}
+.small{font-size:12px;color:var(--muted);text-align:center;line-height:1.6}
+#progress{width:100%;height:18px;background:#333;border-radius:10px;overflow:hidden;display:none;margin-top:12px}
+#bar{height:100%;width:0%;background:var(--accent);text-align:center;font-size:11px;line-height:18px;transition:width .2s}
+.status{padding:9px;border-radius:9px;background:#252525;font-size:13px;line-height:1.6;margin-top:9px}
+.status.error{color:#fecaca}.status.ok{color:#86efac}.status.info{color:#fde68a}
+.hidden{display:none!important}
+.note{font-size:13px;color:#ddd;line-height:1.65;background:#29213a;border-right:3px solid var(--accent);padding:10px;border-radius:8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.chunk{padding:8px 0;border-bottom:1px solid #444;font-size:13px;line-height:1.5}.chunk:last-child{border:0}
+a{color:#d8b4fe}
+footer{text-align:center;color:#777;font-size:11px;padding:15px}
+</style>
+</head>
+<body>
+<header class="profile">
+  <div class="icon">M<span>🎬</span></div>
+  <h1>MemoFlix</h1>
+  <p>ترجمة الأفلام ومزامنة ملفات الترجمة</p>
+  <p class="by">by Mozan - MemoFlix</p>
+</header>
+
+<section class="card">
+  <h2>🎨 المظهر</h2>
+  <label>لون خلفية التطبيق</label>
+  <div class="colors">
+    <button class="color" style="background:#000" aria-label="أسود" onclick="setColor('#000')"></button>
+    <button class="color" style="background:#4c1d95" aria-label="بنفسجي" onclick="setColor('#4c1d95')"></button>
+    <button class="color" style="background:#ec4899" aria-label="وردي" onclick="setColor('#ec4899')"></button>
+    <button class="color" style="background:#1e3a8a" aria-label="أزرق" onclick="setColor('#1e3a8a')"></button>
+    <button class="color" style="background:#14532d" aria-label="أخضر" onclick="setColor('#14532d')"></button>
+    <button class="color" style="background:#7f1d1d" aria-label="أحمر" onclick="setColor('#7f1d1d')"></button>
+    <button class="color" style="background:#ea580c" aria-label="برتقالي" onclick="setColor('#ea580c')"></button>
+    <button class="color" style="background:#475569" aria-label="رمادي" onclick="setColor('#475569')"></button>
+    <button class="color" style="background:#f8fafc" aria-label="أبيض" onclick="setColor('#f8fafc')"></button>
+    <button class="color" style="background:#78350f" aria-label="بني" onclick="setColor('#78350f')"></button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>🎞️ الفيلم</h2>
+  <label for="videoInput">اختاري فيديو من جهازك</label>
+  <input type="file" id="videoInput" accept="video/*">
+  <div class="videoBox">
+    <video id="myVideo" controls playsinline></video>
+    <div id="subtitle"></div>
+  </div>
+  <p id="videoInfo" class="small">الفيديو يبقى على جهازك ولا يتم رفعه إلى الإنترنت.</p>
+  <label for="appLang">لغة واجهة التطبيق</label>
+  <select id="appLang">
+    <option value="ar">العربية</option><option value="en">English</option>
+  </select>
+</section>
+
+<section class="card">
+  <h2>🌍 ترجمة ملف الترجمة</h2>
+  <p class="note">ارفعي ملف ترجمة بصيغة SRT. سيترجم التطبيق نصوصه عبر خدمة ترجمة على الإنترنت مع المحافظة على التوقيت، ثم يمكنك مشاهدة الفيلم وحفظ ملف SRT المترجم.</p>
+  <label for="subtitleInput">ملف الترجمة الأصلي (.srt)</label>
+  <input type="file" id="subtitleInput" accept=".srt,.txt,text/plain">
+  <div class="row">
+    <div><label for="fromLang">من لغة</label>
+      <select id="fromLang">
+        <option value="en">الإنجليزية</option><option value="ja">اليابانية</option><option value="ko">الكورية</option><option value="zh">الصينية</option><option value="tr">التركية</option><option value="fr">الفرنسية</option><option value="es">الإسبانية</option><option value="de">الألمانية</option><option value="it">الإيطالية</option><option value="pt">البرتغالية</option><option value="ru">الروسية</option><option value="hi">الهندية</option><option value="ar">العربية</option><option value="auto">تلقائي</option>
+      </select>
+    </div>
+    <div><label for="toLang">إلى لغة</label>
+      <select id="toLang">
+        <option value="ar">العربية</option><option value="en">الإنجليزية</option><option value="fr">الفرنسية</option><option value="es">الإسبانية</option><option value="de">الألمانية</option><option value="tr">التركية</option><option value="ja">اليابانية</option><option value="ko">الكورية</option><option value="zh">الصينية</option><option value="hi">الهندية</option><option value="pt">البرتغالية</option><option value="ru">الروسية</option>
+      </select>
+    </div>
+  </div>
+  <button id="translateBtn" onclick="startTranslate()">ترجمة ملف الترجمة ✨</button>
+  <div id="progress"><div id="bar">0%</div></div>
+  <div id="status" class="status info" role="status">اختاري ملف SRT ثم ابدئي الترجمة.</div>
+  <div id="chunksBox" class="hidden"></div>
+  <button id="saveSrtBtn" class="green" onclick="saveSrt()" disabled>حفظ الترجمة المترجمة (.srt) 💾</button>
+</section>
+
+<section class="card">
+  <h2>✨ شكل الترجمة على الفيلم</h2>
+  <label for="subColor">لون الخط</label>
+  <select id="subColor"><option value="white">أبيض</option><option value="yellow">أصفر</option><option value="#a855f7">بنفسجي</option><option value="red">أحمر</option></select>
+  <label for="subSize">حجم الخط</label>
+  <select id="subSize"><option value="18px">صغير</option><option value="22px" selected>وسط</option><option value="30px">كبير</option></select>
+  <label for="subPos">مكان الترجمة</label>
+  <select id="subPos"><option value="7%">تحت</option><option value="45%">نص</option><option value="78%">فوق</option></select>
+  <button class="secondary" onclick="updateSub()">تحديث شكل الترجمة</button>
+</section>
+
+<section class="card">
+  <h2>🎙️ ترجمة الصوت مباشرة</h2>
+  <p class="note">ميزة تحويل صوت الفيلم إلى ترجمة تلقائية غير مفعّلة في هذا الملف؛ تحتاج خادماً آمناً وخدمة تعرف على الكلام (مثل Whisper) ومفتاح API. لا يمكن للـHTML وحده معالجة فيلم طويل بهذه الطريقة بأمان. يمكن حالياً ترجمة ملفات SRT الموجودة.</p>
+</section>
+<footer>MemoFlix · لا ترفعي أفلاماً أو ملفات لا تملكين حق استخدامها.</footer>
+
+<script>
+let videoURL = null;
+let originalCues = [];
+let translatedCues = [];
+let currentSrtName = "MemoFlix-translation.srt";
+let subtitleTimer = null;
+
+const video = document.getElementById('myVideo');
+const subtitleEl = document.getElementById('subtitle');
+const statusEl = document.getElementById('status');
+const progressEl = document.getElementById('progress');
+const barEl = document.getElementById('bar');
+const saveBtn = document.getElementById('saveSrtBtn');
+
+function setColor(color){
+  document.documentElement.style.setProperty('--bg', color);
+  document.body.style.color = (color.toLowerCase()==='#f8fafc') ? '#111' : '#fff';
+  document.documentElement.style.setProperty('--panel',
+    color.toLowerCase()==='#f8fafc' ? '#e5e7eb' : '#1a1a1a');
+}
+function setStatus(message,type='info'){
+  statusEl.textContent=message;
+  statusEl.className='status '+type;
+}
+function loadVideo(event){
+  const file=event.target.files && event.target.files[0];
+  if(!file) return;
+  if(!file.type.startsWith('video/')){setStatus('الملف المختار ليس فيديو.','error');return;}
+  if(videoURL) URL.revokeObjectURL(videoURL);
+  videoURL=URL.createObjectURL(file);
+  video.src=videoURL;
+  video.style.display='block';
+  document.getElementById('videoInfo').textContent=`${file.name} · ${(file.size/1024/1024).toFixed(1)} MB`;
+  video.load();
+}
+function updateSub(){
+  subtitleEl.style.color=document.getElementById('subColor').value;
+  subtitleEl.style.fontSize=document.getElementById('subSize').value;
+  subtitleEl.style.bottom=document.getElementById('subPos').value;
+}
+['subColor','subSize','subPos'].forEach(id=>document.getElementById(id).addEventListener('change',updateSub));
+updateSub();
+
+function parseSRT(text){
+  const normalized=text.replace(/^\uFEFF/,'').replace(/\r/g,'').trim();
+  const blocks=normalized.split(/\n\s*\n/);
+  const cues=[];
+  for(const block of blocks){
+    const lines=block.split('\n');
+    const timeIndex=lines.findIndex(line=>line.includes('-->'));
+    if(timeIndex<0) continue;
+    const match=lines[timeIndex].match(/(\d{2}:\d{2}:\d{2}[,.]\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2}[,.]\d{3})/);
+    if(!match) continue;
+    cues.push({id:lines[0].trim(),start:match[1].replace('.',','),end:match[2].replace('.',','),text:lines.slice(timeIndex+1).join('\n').trim()});
+  }
+  return cues;
+}
+function formatSRT(cues){
+  return cues.map((c,i)=>`${i+1}\n${c.start} --> ${c.end}\n${c.text}`).join('\n\n')+'\n';
+}
+function msFromTime(t){
+  const p=t.replace(',','.').split(':');
+  return (+p[0])*3600000+(+p[1])*60000+(+p[2])*1000;
+}
+document.getElementById('subtitleInput').addEventListener('change',async e=>{
+  const file=e.target.files && e.target.files[0];
+  if(!file)return;
+  try{
+    const text=await file.text();
+    originalCues=parseSRT(text);
+    translatedCues=[];
+    saveBtn.disabled=true;
+    currentSrtName=file.name.replace(/\.(srt|txt)$/i,'')+'-translated.srt';
+    if(!originalCues.length){setStatus('لم أستطع قراءة الملف. تأكدي أنه بصيغة SRT صحيحة.','error');return;}
+    setStatus(`تم تحميل ${originalCues.length} سطر ترجمة. اختاري اللغات واضغطي ترجمة.`,'ok');
+    document.getElementById('chunksBox').classList.remove('hidden');
+    document.getElementById('chunksBox').textContent=`عدد مقاطع الترجمة: ${originalCues.length}`;
+  }catch(err){setStatus('تعذرت قراءة الملف.','error');}
+});
+
+async function translateText(text,from,to){
+  if(!text.trim())return text;
+  const source=from==='auto'?'autodetect':from;
+  const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(text.slice(0,450))+
+    '&langpair='+encodeURIComponent(source+'|'+to);
+  const response=await fetch(url);
+  if(!response.ok)throw new Error('تعذر الاتصال بخدمة الترجمة (HTTP '+response.status+').');
+  const data=await response.json();
+  if(data.responseStatus!==200 || !data.responseData || !data.responseData.translatedText){
+    throw new Error(data.responseDetails || 'خدمة الترجمة لم تُرجع نتيجة.');
+  }
+  return decodeEntities(data.responseData.translatedText);
+}
+function decodeEntities(value){
+  const el=document.createElement('textarea');
+  el.innerHTML=value;
+  return el.value;
+}
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+
+async function startTranslate(){
+  if(!originalCues.length){setStatus('ارفعي ملف SRT أولاً.','error');return;}
+  const from=document.getElementById('fromLang').value;
+  const to=document.getElementById('toLang').value;
+  if(from===to){setStatus('اختاري لغتين مختلفتين.','error');return;}
+  const btn=document.getElementById('translateBtn');
+  btn.disabled=true;saveBtn.disabled=true;
+  progressEl.style.display='block';barEl.style.width='0%';barEl.textContent='0%';
+  translatedCues=[];
+  try{
+    for(let i=0;i<originalCues.length;i++){
+      const cue=originalCues[i];
+      const translated=await translateText(cue.text,from,to);
+      translatedCues.push({...cue,text:translated});
+      const percent=Math.round(((i+1)/originalCues.length)*100);
+      barEl.style.width=percent+'%';barEl.textContent=percent+'%';
+      setStatus(`جاري ترجمة السطر ${i+1} من ${originalCues.length}…`);
+      if(i<originalCues.length-1) await sleep(350);
+    }
+    saveBtn.disabled=false;
+    setStatus(`اكتملت الترجمة بنجاح: ${translatedCues.length} سطراً. يمكنك تشغيل الفيديو وحفظ ملف SRT.`,'ok');
+    renderSubtitle();
+  }catch(err){
+    setStatus('توقفت الترجمة: '+err.message+' يمكنك المحاولة مرة أخرى. قد تفرض خدمة الترجمة حدوداً على الاستخدام.','error');
+    if(translatedCues.length) saveBtn.disabled=false;
+  }finally{btn.disabled=false;}
+}
+function renderSubtitle(){
+  if(!translatedCues.length || !Number.isFinite(video.currentTime)){subtitleEl.style.display='none';return;}
+  const now=video.currentTime*1000;
+  const cue=translatedCues.find(c=>now>=msFromTime(c.start)&&now<=msFromTime(c.end));
+  if(cue){subtitleEl.textContent=cue.text;subtitleEl.style.display='block';}
+  else subtitleEl.style.display='none';
+}
+video.addEventListener('timeupdate',renderSubtitle);
+video.addEventListener('seeked',renderSubtitle);
+video.addEventListener('pause',renderSubtitle);
+video.addEventListener('play',renderSubtitle);
+function saveSrt(){
+  if(!translatedCues.length)return;
+  const blob=new Blob([ '\uFEFF'+formatSRT(translatedCues) ],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=currentSrtName;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+</script>
+</body>
+</html>
